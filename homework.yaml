@@ -1,0 +1,50 @@
+- name: netology-ml
+  hosts: all
+  become: yes
+
+  vars:
+    packages:
+      - net-tools
+      - git
+      - tree
+      - htop
+      - mc
+      - vim
+
+  tasks:
+    - name: Task ping
+      ping:
+
+    - name: Update package cache (apt)
+      apt:
+        update_cache: yes
+
+    - name: Installing package
+      apt:
+        name: "{{ packages }}"
+        state: latest
+
+    - name: Copy File
+      copy:
+        src: test.txt
+        dest: /tmp/test.txt
+        mode: '0644'
+
+    - name: Create groups and users in loop
+      group:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - devops_1
+        - test_1
+
+    - name: Create users with home directories
+      user:
+        name: "{{ item }}"
+        group: "{{ item }}"
+        home: "/home/{{ item }}"
+        create_home: yes
+        state: present
+      loop:
+        - devops_1
+        - test_1
